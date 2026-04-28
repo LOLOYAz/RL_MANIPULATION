@@ -1,0 +1,295 @@
+<?xml version="1.0" ?>
+<mujoco model="kinova_wiping">
+  <compiler angle="radian" meshdir="meshes" autolimits="true"/>
+
+  <option timestep="0.002" gravity="0 0 -9.81" integrator="implicit">
+    <flag contact="enable" />
+  </option>
+
+  <default>
+    <joint armature="0.01" damping="0.1" />
+    <geom condim="4" friction="1.0 0.005 0.0001" />
+    <motor ctrlrange="-1.0 1.0" />
+  </default>
+
+  <asset>
+    <!-- Kinova arm meshes (visual) -->
+    <mesh name="base_link"           file="visual/base_link.STL" scale="1 1 1"/>
+    <mesh name="shoulder_link"       file="visual/shoulder_link.STL" scale="1 1 1"/>
+    <mesh name="half_arm_1_link"     file="visual/half_arm_1_link.STL" scale="1 1 1"/>
+    <mesh name="half_arm_2_link"     file="visual/half_arm_2_link.STL" scale="1 1 1"/>
+    <mesh name="forearm_link"        file="visual/forearm_link.STL" scale="1 1 1"/>
+    <mesh name="spherical_wrist_1"   file="visual/spherical_wrist_1_link.STL" scale="1 1 1"/>
+    <mesh name="spherical_wrist_2"   file="visual/spherical_wrist_2_link.STL" scale="1 1 1"/>
+    <mesh name="bracelet_link"       file="visual/bracelet_no_vision_link.STL" scale="1 1 1"/>
+
+    <!-- Kinova arm meshes (collision) -->
+    <mesh name="base_link_col"       file="collision/base_link.STL" scale="1 1 1"/>
+    <mesh name="shoulder_link_col"   file="collision/shoulder_link.STL" scale="1 1 1"/>
+    <mesh name="half_arm_1_col"      file="collision/half_arm_1_link.STL" scale="1 1 1"/>
+    <mesh name="half_arm_2_col"      file="collision/half_arm_2_link.STL" scale="1 1 1"/>
+    <mesh name="forearm_link_col"    file="collision/forearm_link.STL" scale="1 1 1"/>
+    <mesh name="sph_wrist_1_col"     file="collision/spherical_wrist_1_link.STL" scale="1 1 1"/>
+    <mesh name="sph_wrist_2_col"     file="collision/spherical_wrist_2_link.STL" scale="1 1 1"/>
+    <mesh name="bracelet_col"        file="collision/bracelet_no_vision_link.STL" scale="1 1 1"/>
+
+    <!-- Materials -->
+    <material name="robot_grey"  rgba="0.75 0.75 0.75 1"/>
+    <material name="robot_dark"  rgba="0.3 0.3 0.3 1"/>
+    <material name="table_wood"  rgba="0.6 0.45 0.3 1"/>
+    <material name="sphere_blue" rgba="0.3 0.5 0.8 0.6"/>
+    <material name="tool_green"  rgba="0.3 0.8 0.4 1"/>
+    <material name="mark_red"    rgba="0.9 0.1 0.1 1"/>
+    <material name="floor_grey"  rgba="0.8 0.8 0.8 1"/>
+  </asset>
+
+  <worldbody>
+    <!-- Ground plane -->
+    <geom name="floor" type="plane" size="2 2 0.01" pos="0 0 -1.05"
+          material="floor_grey" contype="1" conaffinity="1"/>
+
+    <!-- Table -->
+    <body name="table" pos="0.55 0 -0.02">
+      <geom name="table_top" type="box" size="0.4 0.6 0.02"
+            material="table_wood" mass="50" contype="1" conaffinity="1"/>
+    </body>
+
+    <!-- Light -->
+    <light pos="0.5 0 1.5" dir="0 0 -1" diffuse="0.8 0.8 0.8" specular="0.3 0.3 0.3"/>
+    <light pos="-0.5 0.5 1.0" dir="0.5 -0.5 -1" diffuse="0.4 0.4 0.4"/>
+
+    <!-- ========== Kinova Gen3 Robot Arm ========== -->
+    <body name="base_link" pos="0 0 0">
+      <!-- Fixed to world -->
+      <inertial pos="0 0 0" mass="0.01" diaginertia="0.001 0.001 0.001"/>
+
+      <body name="arm_base_link" pos="0 0 0" euler="1.5708 0 -3.14159">
+        <inertial pos="-0.000648 -0.000166 0.084487" mass="1.697"
+                  fullinertia="0.004622 0.004495 0.002079 9e-06 6e-05 9e-06"/>
+        <geom name="base_visual" type="mesh" mesh="base_link"
+              euler="1.57 0 0" material="robot_grey" contype="0" conaffinity="0" group="1"/>
+        <geom name="base_collision" type="mesh" mesh="base_link_col"
+              euler="1.57 0 0" contype="1" conaffinity="1" group="0"/>
+
+        <!-- Joint 1 -->
+        <body name="shoulder_link" pos="0 -0.15643 0" euler="-1.5708 0 0">
+          <joint name="joint_1" type="hinge" axis="0 0 1"
+                 range="-6.2832 6.2832" damping="1.0" armature="0.1"/>
+          <inertial pos="-2.3e-05 -0.010364 -0.07336" mass="1.3773"
+                    fullinertia="0.00457 0.004831 0.001409 1e-06 2e-06 0.000448"/>
+          <geom name="shoulder_visual" type="mesh" mesh="shoulder_link"
+                material="robot_grey" contype="0" conaffinity="0" group="1"/>
+          <geom name="shoulder_collision" type="mesh" mesh="shoulder_link_col"
+                contype="1" conaffinity="1" group="0"/>
+
+          <!-- Joint 2 -->
+          <body name="half_arm_1_link" pos="0 0.005375 -0.12838" euler="1.5708 0 0">
+            <joint name="joint_2" type="hinge" axis="0 0 1"
+                   range="-2.24 2.24" damping="1.0" armature="0.1"/>
+            <inertial pos="-4.4e-05 -0.09958 -0.013278" mass="1.1636"
+                      fullinertia="0.011088 0.001072 0.011255 5e-06 0 -0.000691"/>
+            <geom name="half_arm_1_visual" type="mesh" mesh="half_arm_1_link"
+                  material="robot_grey" contype="0" conaffinity="0" group="1"/>
+            <geom name="half_arm_1_collision" type="mesh" mesh="half_arm_1_col"
+                  contype="1" conaffinity="1" group="0"/>
+
+            <!-- Joint 3 -->
+            <body name="half_arm_2_link" pos="0 -0.21038 -0.006375" euler="-1.5708 0 0">
+              <joint name="joint_3" type="hinge" axis="0 0 1"
+                     range="-6.2832 6.2832" damping="1.0" armature="0.1"/>
+              <inertial pos="-4.4e-05 -0.006641 -0.117892" mass="1.1636"
+                        fullinertia="0.010932 0.001156 0.011127 0 6e-06 0.000606"/>
+              <geom name="half_arm_2_visual" type="mesh" mesh="half_arm_2_link"
+                    material="robot_grey" contype="0" conaffinity="0" group="1"/>
+              <geom name="half_arm_2_collision" type="mesh" mesh="half_arm_2_col"
+                    contype="1" conaffinity="1" group="0"/>
+
+              <!-- Joint 4 -->
+              <body name="forearm_link" pos="0 0.006375 -0.21038" euler="1.5708 0 0">
+                <joint name="joint_4" type="hinge" axis="0 0 1"
+                       range="-2.57 2.57" damping="0.5" armature="0.05"/>
+                <inertial pos="-1.8e-05 -0.075478 -0.015006" mass="0.9302"
+                          fullinertia="0.008147 0.000631 0.008316 0 1e-06 0.000501"/>
+                <geom name="forearm_visual" type="mesh" mesh="forearm_link"
+                      material="robot_dark" contype="0" conaffinity="0" group="1"/>
+                <geom name="forearm_collision" type="mesh" mesh="forearm_link_col"
+                      contype="1" conaffinity="1" group="0"/>
+
+                <!-- Joint 5 -->
+                <body name="spherical_wrist_1_link" pos="0 -0.20843 -0.006375" euler="-1.5708 0 0">
+                  <joint name="joint_5" type="hinge" axis="0 0 1"
+                         range="-6.2832 6.2832" damping="0.3" armature="0.03"/>
+                  <inertial pos="1e-05 -0.009432 -0.063883" mass="0.6781"
+                            fullinertia="0.001596 0.001607 0.000399 0 0 0.000256"/>
+                  <geom name="wrist_1_visual" type="mesh" mesh="spherical_wrist_1"
+                        material="robot_dark" contype="0" conaffinity="0" group="1"/>
+                  <geom name="wrist_1_collision" type="mesh" mesh="sph_wrist_1_col"
+                        contype="1" conaffinity="1" group="0"/>
+
+                  <!-- Joint 6 -->
+                  <body name="spherical_wrist_2_link" pos="0 0.00017505 -0.10593" euler="1.5708 0 0">
+                    <joint name="joint_6" type="hinge" axis="0 0 1"
+                           range="-2.09 2.09" damping="0.3" armature="0.03"/>
+                    <inertial pos="1e-05 -0.045483 -0.00965" mass="0.6781"
+                              fullinertia="0.001641 0.00041 0.001641 0 0 -0.000278"/>
+                    <geom name="wrist_2_visual" type="mesh" mesh="spherical_wrist_2"
+                          material="robot_grey" contype="0" conaffinity="0" group="1"/>
+                    <geom name="wrist_2_collision" type="mesh" mesh="sph_wrist_2_col"
+                          contype="1" conaffinity="1" group="0"/>
+
+                    <!-- Joint 7 -->
+                    <body name="bracelet_link" pos="0 -0.10593 -0.00017505" euler="-1.5708 0 0">
+                      <joint name="joint_7" type="hinge" axis="0 0 1"
+                             range="-6.2832 6.2832" damping="0.2" armature="0.02"/>
+                      <inertial pos="0.000281 -0.011402 -0.029798" mass="0.5"
+                                fullinertia="0.0003 0.0003 0.0003 0 0 0"/>
+                      <geom name="bracelet_visual" type="mesh" mesh="bracelet_link"
+                            material="robot_dark" contype="0" conaffinity="0" group="1"/>
+                      <geom name="bracelet_collision" type="mesh" mesh="bracelet_col"
+                            contype="1" conaffinity="1" group="0"/>
+
+                      <!-- End-effector link (fixed) -->
+                      <body name="end_effector_link" pos="0 0 -0.061525" euler="3.14159 0 0">
+                        <inertial pos="0 0 -0.02" mass="0.1"
+                                  diaginertia="0.0001 0.0001 0.0001"/>
+
+                        <!-- Wiping tool (flat circular pad) -->
+                        <body name="wiping_tool" pos="0 0 -0.05">
+                          <inertial pos="0 0 0" mass="0.05"
+                                    diaginertia="0.00001 0.00001 0.00001"/>
+                          <geom name="tool_pad" type="cylinder" size="0.03 0.005"
+                                material="tool_green" contype="1" conaffinity="1"
+                                friction="0.8 0.01 0.001" mass="0.05"/>
+                          <!-- Force/Torque sensor site -->
+                          <site name="ft_sensor_site" pos="0 0 0.005" size="0.005"/>
+                          <!-- Tool tip site for EE tracking -->
+                          <site name="tool_tip" pos="0 0 -0.005" size="0.003"
+                                rgba="1 0 0 1"/>
+                        </body>
+
+                        <!-- EE site for position tracking -->
+                        <site name="ee_site" pos="0 0 0" size="0.005"
+                              rgba="0 1 0 0.5"/>
+                      </body>
+                    </body>
+                  </body>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+
+    <!-- ========== Wiping Target (Sphere) ========== -->
+    <body name="wiping_sphere" pos="0.5 0.0 0.25">
+      <geom name="sphere_surface" type="sphere" size="0.15"
+            material="sphere_blue" mass="5.0" contype="1" conaffinity="1"
+            friction="0.5 0.01 0.001"/>
+      <!-- Sphere site for position tracking -->
+      <site name="sphere_center" pos="0 0 0" size="0.005" rgba="0 0 1 0.5"/>
+      <site name="mark_0" pos="-0.13040 0.05269 0.05215" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_1" pos="-0.04751 -0.13839 0.03304" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_2" pos="0.02185 -0.00337 0.14836" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_3" pos="0.03136 -0.13600 0.05497" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_4" pos="-0.02854 0.00920 0.14697" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_5" pos="0.07393 -0.03664 0.12527" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_6" pos="0.05612 -0.11408 0.07960" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_7" pos="0.01372 0.09525 0.11506" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_8" pos="0.10566 0.04479 0.09659" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_9" pos="-0.09783 -0.10639 0.04012" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_10" pos="-0.08505 0.11032 0.05564" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_11" pos="0.11731 -0.09323 0.00690" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_12" pos="0.04806 0.13256 0.05117" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_13" pos="0.09660 0.02728 0.11146" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_14" pos="-0.01470 -0.03286 0.14562" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_15" pos="0.13524 -0.02800 0.05854" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_16" pos="-0.05044 0.05341 0.13078" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_17" pos="0.03745 0.09367 0.11102" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_18" pos="-0.03005 0.00462 0.14689" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_19" pos="-0.02527 -0.04584 0.14057" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_20" pos="0.04721 -0.08255 0.11600" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_21" pos="-0.05105 0.12355 0.06804" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_22" pos="0.04886 -0.13633 0.03907" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_23" pos="-0.02045 0.08329 0.12306" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_24" pos="0.08412 0.10137 0.07175" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_25" pos="0.04628 0.00214 0.14267" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_26" pos="-0.07223 -0.12188 0.04927" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_27" pos="0.02575 -0.13171 0.06701" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_28" pos="-0.08991 -0.04144 0.11269" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_29" pos="0.02457 0.02154 0.14640" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_30" pos="-0.12797 0.02350 0.07465" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_31" pos="0.01095 -0.11584 0.09466" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_32" pos="-0.11891 -0.04161 0.08142" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_33" pos="-0.03839 0.10889 0.09576" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_34" pos="-0.00669 0.00281 0.14982" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_35" pos="-0.04164 0.02697 0.14156" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_36" pos="0.01471 0.14530 0.03424" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_37" pos="-0.00269 0.01345 0.14937" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_38" pos="-0.03509 -0.05679 0.13433" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_39" pos="0.02434 -0.11253 0.09615" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_40" pos="-0.10784 0.07192 0.07548" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_41" pos="0.07158 0.12454 0.04320" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_42" pos="0.00452 0.00287 0.14990" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_43" pos="-0.13208 0.03226 0.06336" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_44" pos="-0.03759 -0.00025 0.14521" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_45" pos="-0.01176 -0.03354 0.14573" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_46" pos="-0.07093 0.06576 0.11465" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_47" pos="-0.04675 -0.04996 0.13349" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_48" pos="0.06880 0.04225 0.12642" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+      <site name="mark_49" pos="0.02686 -0.00656 0.14743" size="0.005" rgba="0.9 0.1 0.1 1" group="2"/>
+    </body>
+  </worldbody>
+
+  <!-- ========== Actuators (Joint-Space Impedance) ========== -->
+  <!-- Using position actuators with configurable kp (stiffness) -->
+  <!-- kd (damping) is handled by the joint damping parameter -->
+  <actuator>
+    <position name="act_joint_1" joint="joint_1" kp="300"
+              ctrlrange="-6.2832 6.2832" forcerange="-39 39"/>
+    <position name="act_joint_2" joint="joint_2" kp="300"
+              ctrlrange="-2.24 2.24" forcerange="-39 39"/>
+    <position name="act_joint_3" joint="joint_3" kp="300"
+              ctrlrange="-6.2832 6.2832" forcerange="-39 39"/>
+    <position name="act_joint_4" joint="joint_4" kp="300"
+              ctrlrange="-2.57 2.57" forcerange="-39 39"/>
+    <position name="act_joint_5" joint="joint_5" kp="200"
+              ctrlrange="-6.2832 6.2832" forcerange="-9 9"/>
+    <position name="act_joint_6" joint="joint_6" kp="200"
+              ctrlrange="-2.09 2.09" forcerange="-9 9"/>
+    <position name="act_joint_7" joint="joint_7" kp="200"
+              ctrlrange="-6.2832 6.2832" forcerange="-9 9"/>
+  </actuator>
+
+  <!-- ========== Sensors ========== -->
+  <sensor>
+    <!-- Force/Torque sensor at wrist -->
+    <force name="ft_force" site="ft_sensor_site"/>
+    <torque name="ft_torque" site="ft_sensor_site"/>
+
+    <!-- Joint position and velocity sensors -->
+    <jointpos name="jpos_1" joint="joint_1"/>
+    <jointpos name="jpos_2" joint="joint_2"/>
+    <jointpos name="jpos_3" joint="joint_3"/>
+    <jointpos name="jpos_4" joint="joint_4"/>
+    <jointpos name="jpos_5" joint="joint_5"/>
+    <jointpos name="jpos_6" joint="joint_6"/>
+    <jointpos name="jpos_7" joint="joint_7"/>
+
+    <jointvel name="jvel_1" joint="joint_1"/>
+    <jointvel name="jvel_2" joint="joint_2"/>
+    <jointvel name="jvel_3" joint="joint_3"/>
+    <jointvel name="jvel_4" joint="joint_4"/>
+    <jointvel name="jvel_5" joint="joint_5"/>
+    <jointvel name="jvel_6" joint="joint_6"/>
+    <jointvel name="jvel_7" joint="joint_7"/>
+
+    <!-- End-effector position/orientation -->
+    <framepos name="ee_pos" objtype="site" objname="ee_site"/>
+    <framequat name="ee_quat" objtype="site" objname="ee_site"/>
+    <framelinvel name="ee_linvel" objtype="site" objname="ee_site"/>
+
+    <!-- Tool contact force sensor (touch) -->
+    <touch name="tool_touch" site="ft_sensor_site"/>
+  </sensor>
+</mujoco>
